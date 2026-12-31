@@ -1,1 +1,116 @@
+name: Ajouter un mod dans mods.json
 
+on:
+  issues:
+    types: [labeled]
+
+permissions:
+  contents: write
+  issues: write
+
+jobs:
+  add-mod:
+    if: github.event.label.name == 'valide'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Récupérer le dépôt
+        uses: actions/checkout@v4
+
+      - name: Configurer Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Parser l'Issue et mettre à jour mods.json
+        env:
+          ISSUE_BODY: ${{ github.event.issue.body }}
+          ISSUE_TITLE: ${{ github.event.issue.title }}
+        run: |
+          node -e '
+            const fs = require("fs");
+            const body = process.env.ISSUE_BODY || "";
+
+            function getField(label) {
+              const regex = new RegExp(`### ${label}\\s*\\n([\\s\\S]*?)(?=\\n### |$)`, "i");
+              const match = body.match(regex);
+              if (!match) return "";
+              const val = match[1].trim();
+              return val === "_No response_" ? "" : val;
+            }
+
+            const serverName = getField("Serveur") || "Serveur WTF";
+            const name = getField("Nom du mod") || process.env.ISSUE_TITLE.replace("[MOD]", "").trim();
+            const url = getField("Lien du mod");
+            const category = getField("Catégorie") || "Général";
+            const note = getField("Note / Description") || "";
+
+            if (!name || !url) {
+              console.error("Nom ou lien manquant dans l\x27issue.");
+              process.exit(1);
+            }
+
+            const filePath = "mods.json";
+            let data = {
+              servers: [
+                { id: "wtf", name: "Serveur WTF", emoji: "🤪", color: "#d946ef", mods: [] },
+                { id: "event", name: "Serveur Event", emoji: "🎉", color: "#06b6d4", mods: [] },
+                { id: "horreur", name: "Serveur Horreur", emoji: "👻", color: "#ef4444", mods: [] }
+              ]
+            };
+
+            if (fs.existsSync(filePath)) {
+              data = JSON.parse(fs.readFileSync(filePath, "utf8"));
+            }
+
+            const needle = serverName.toLowerCase().replace("serveur ", "");
+            let server = data.servers.find(s =>
+              s.id.toLowerCase() === needle || s.name.toLowerCase().includes(needle)
+            );
+
+            if (!server) {
+              server = {
+                id: needle.replace(/[^a-z0-9]+/g, "-"),
+                name: serverName,
+                emoji: "📁",
+                color: "#a855f7",
+                mods: []
+              };
+              data.servers.push(server);
+            }
+
+            if (!Array.isArray(server.mods)) server.mods = [];
+
+            server.mods.unshift({
+              id: "mod-" + Date.now(),
+              name,
+              url,
+              category,
+              note,
+              status: "À tester",
+              addedAt: new Date().toISOString().split("T")[0]
+            });
+
+            fs.writeFileSync(filePath, JSON.stringify(data, null, 2) + "\n", "utf8");
+            console.log(`Mod "${name}" ajouté dans "${server.name}".`);
+          '
+
+      - name: Commit et push mods.json
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add mods.json
+          if git diff --staged --quiet; then
+            echo "Aucun changement."
+          else
+            git commit -m "chore: ajout mod depuis issue #${{ github.event.issue.number }}"
+            git push
+          fi
+
+      - name: Commenter et fermer l'Issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+        run: |
+          gh issue comment "$ISSUE_NUMBER" --body "✅ Mod ajouté dans \`mods.json\` ! Le site se met à jour automatiquement."
+          gh issue close "$ISSUE_NUMBER"
