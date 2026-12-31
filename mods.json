@@ -1,29 +1,25 @@
 {
-  "activeTabId": "wtf",
-  "tabs": [
+  "servers": [
     {
       "id": "wtf",
-      "emoji": "🤪",
       "name": "Serveur WTF",
+      "emoji": "🤪",
       "color": "#d946ef",
-      "secondaryColor": "#ec4899",
-      "mods": [
+      "mods": []
+    },
     {
       "id": "event",
-      "emoji": "🎉",
       "name": "Serveur Event",
+      "emoji": "🎉",
       "color": "#06b6d4",
-      "secondaryColor": "#22d3ee",
-      "mods": [
-        {
+      "mods": []
+    },
     {
       "id": "horreur",
-      "emoji": "👻",
       "name": "Serveur Horreur",
+      "emoji": "👻",
       "color": "#ef4444",
-      "secondaryColor": "#dc2626",
-      "mods": [
-      ]
+      "mods": []
     }
   ]
 }
