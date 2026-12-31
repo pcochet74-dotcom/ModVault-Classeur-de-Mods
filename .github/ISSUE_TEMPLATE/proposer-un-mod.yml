@@ -1,1 +1,47 @@
+name: "Proposer un mod"
+description: "Ajouter un mod au classeur ModVault"
+title: "[MOD] "
+labels: ["proposition-mod"]
+body:
+  - type: dropdown
+    id: server
+    attributes:
+      label: Serveur
+      options:
+        - Serveur WTF
+        - Serveur Event
+        - Serveur Horreur
+    validations:
+      required: true
 
+  - type: input
+    id: name
+    attributes:
+      label: Nom du mod
+      placeholder: "Ex: Proximity Voice Chat"
+    validations:
+      required: true
+
+  - type: input
+    id: url
+    attributes:
+      label: Lien du mod
+      placeholder: "https://..."
+    validations:
+      required: true
+
+  - type: input
+    id: category
+    attributes:
+      label: Catégorie
+      placeholder: "Ex: Audio, Fun, Map, Horreur..."
+    validations:
+      required: false
+
+  - type: textarea
+    id: note
+    attributes:
+      label: Note / Description
+      placeholder: "Pourquoi ajouter ce mod ?"
+    validations:
+      required: false
