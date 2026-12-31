@@ -1,1118 +1,480 @@
 <!DOCTYPE html>
 <html lang="fr" class="dark">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ModVault — Classeur de Mods Multi-Serveurs</title>
-    <!-- Police Inter -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Lucide Icons -->
-    <script src="https://unpkg.com/lucide@latest"></script>
-    <script>
-        tailwind.config = {
-            darkMode: 'class',
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
-                        mono: ['JetBrains Mono', 'ui-monospace', 'monospace'],
-                    },
-                    colors: {
-                        vault: {
-                            bg: '#0b0e14',
-                            panel: '#0f1219',
-                            card: '#161b26',
-                            cardHover: '#1c2331',
-                            border: '#232a3b',
-                            muted: '#8b95a8',
-                        }
-                    }
-                }
-            }
-        }
-    </script>
-    <style>
-        /* Variables CSS dynamiques pilotées par l'onglet actif */
-        :root {
-            --accent: #d946ef;
-            --accent-secondary: #ec4899;
-            --accent-rgb: 217, 70, 239;
-        }
-
-        body {
-            background-color: #0b0e14;
-            background-image:
-                radial-gradient(ellipse 80% 50% at 50% -20%, rgba(var(--accent-rgb), 0.14), transparent 70%),
-                radial-gradient(circle at 10% 90%, rgba(var(--accent-rgb), 0.05), transparent 40%);
-            background-attachment: fixed;
-            color: #f3f4f6;
-            font-family: 'Inter', system-ui, -apple-system, sans-serif;
-            min-height: 100vh;
-            transition: background-image 0.4s ease;
-        }
-
-        /* Utilitaires d'accentuation dynamiques */
-        .accent-bg {
-            background: linear-gradient(135deg, var(--accent), var(--accent-secondary));
-        }
-        .accent-bg-hover:hover {
-            filter: brightness(1.1);
-            box-shadow: 0 8px 24px -6px rgba(var(--accent-rgb), 0.55);
-        }
-        .accent-soft-bg {
-            background-color: rgba(var(--accent-rgb), 0.14);
-        }
-        .accent-text {
-            color: var(--accent);
-        }
-        .accent-border {
-            border-color: rgba(var(--accent-rgb), 0.4);
-        }
-        .accent-ring:focus {
-            outline: none;
-            border-color: var(--accent);
-            box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.2);
-        }
-
-        /* Glassmorphism léger */
-        .glass-header {
-            background: rgba(15, 18, 25, 0.82);
-            backdrop-filter: blur(14px);
-            -webkit-backdrop-filter: blur(14px);
-            border-bottom: 1px solid #232a3b;
-        }
-
-        /* Cartes de mods & micro-interactions */
-        .mod-card {
-            background: #161b26;
-            border: 1px solid #232a3b;
-            transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
-        }
-        .mod-card:hover {
-            transform: translateY(-3px);
-            background: #1a212e;
-            border-color: rgba(var(--accent-rgb), 0.45);
-            box-shadow: 0 12px 30px -12px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(var(--accent-rgb), 0.15);
-        }
-
-        /* Onglets */
-        .tab-btn {
-            transition: all 0.2s ease;
-        }
-        .tab-btn-active {
-            background: rgba(var(--accent-rgb), 0.16);
-            color: #ffffff;
-            border-color: rgba(var(--accent-rgb), 0.55);
-            box-shadow: 0 4px 16px -4px rgba(var(--accent-rgb), 0.35);
-        }
-
-        /* Scrollbar discrète */
-        .no-scrollbar::-webkit-scrollbar { display: none; }
-        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-
-        /* Animations d'entrée */
-        @keyframes fadeUp {
-            from { opacity: 0; transform: translateY(10px) scale(0.985); }
-            to { opacity: 1; transform: translateY(0) scale(1); }
-        }
-        .animate-enter {
-            animation: fadeUp 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-        }
-        @keyframes toastIn {
-            from { opacity: 0; transform: translateY(14px) scale(0.95); }
-            to { opacity: 1; transform: translateY(0) scale(1); }
-        }
-        .toast-enter {
-            animation: toastIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ModVault — Classeur de Mods</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    :root {
+      --bg-main: #1e1f22;
+      --bg-panel: #2b2d31;
+      --bg-card: #313338;
+      --border: #3f4147;
+      --accent: #a855f7;
+    }
+    body {
+      background-color: var(--bg-main);
+      color: #f2f3f5;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+    .accent-border { border-color: var(--accent); }
+    .accent-bg { background-color: var(--accent); }
+    .accent-text { color: var(--accent); }
+    .card-hover {
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+    .card-hover:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent);
+    }
+  </style>
 </head>
-<body class="antialiased selection:bg-fuchsia-500/30 selection:text-white">
+<body class="min-h-screen flex flex-col">
 
-    <!-- ==================== HEADER / BARRE D'OUTILS ==================== -->
-    <header class="glass-header sticky top-0 z-40">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
-            <!-- Logo & Titre -->
-            <div class="flex items-center gap-3 min-w-0">
-                <div class="w-10 h-10 rounded-xl accent-bg flex items-center justify-center shadow-lg shrink-0">
-                    <i data-lucide="boxes" class="w-5 h-5 text-white"></i>
-                </div>
-                <div class="min-w-0">
-                    <div class="flex items-center gap-2">
-                        <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white truncate">ModVault</h1>
-                        <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-vault-card border border-vault-border text-vault-muted">
-                            v2.0
-                        </span>
-                    </div>
-                    <p class="text-[11px] text-vault-muted truncate hidden sm:block">Classeur de mods multi-serveurs</p>
-                </div>
-            </div>
-
-            <!-- Outils GitHub Pages & Source -->
-            <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-                <!-- Badge source active -->
-                <div id="sourceIndicator" class="hidden md:flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-vault-card border border-vault-border text-[11px] font-semibold text-gray-200" title="Source actuelle des données">
-                    <span id="sourceDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
-                    <span id="sourceLabel">Chargement...</span>
-                </div>
-
-                <!-- Recharger mods.json -->
-                <button onclick="reloadFromRemoteJson(true)" class="p-2 sm:px-3 sm:py-2 rounded-xl bg-vault-card hover:bg-vault-cardHover border border-vault-border text-xs font-semibold text-gray-200 transition flex items-center gap-1.5 cursor-pointer" title="Recharger ./mods.json">
-                    <i data-lucide="refresh-cw" id="reloadIcon" class="w-3.5 h-3.5 text-amber-400"></i>
-                    <span class="hidden lg:inline">Recharger mods.json</span>
-                </button>
-
-                <!-- Exporter mods.json -->
-                <button onclick="exportData()" class="p-2 sm:px-3 sm:py-2 rounded-xl bg-vault-card hover:bg-vault-cardHover border border-vault-border text-xs font-semibold text-gray-200 transition flex items-center gap-1.5 cursor-pointer" title="Télécharger mods.json pour GitHub Pages">
-                    <i data-lucide="download" class="w-3.5 h-3.5 text-emerald-400"></i>
-                    <span class="hidden sm:inline">Exporter mods.json</span>
-                </button>
-
-                <!-- Importer JSON -->
-                <label class="p-2 sm:px-3 sm:py-2 rounded-xl bg-vault-card hover:bg-vault-cardHover border border-vault-border text-xs font-semibold text-gray-200 transition flex items-center gap-1.5 cursor-pointer" title="Importer un fichier .json">
-                    <i data-lucide="upload" class="w-3.5 h-3.5 text-sky-400"></i>
-                    <span class="hidden sm:inline">Importer JSON</span>
-                    <input type="file" id="importInput" accept=".json,application/json" class="hidden" onchange="importData(event)">
-                </label>
-
-                <!-- Aide GitHub Pages -->
-                <button onclick="openHelpModal()" class="p-2 rounded-xl bg-vault-card hover:bg-vault-cardHover border border-vault-border text-gray-300 hover:text-white transition cursor-pointer" title="Guide GitHub Pages">
-                    <i data-lucide="help-circle" class="w-4 h-4"></i>
-                </button>
-            </div>
+  <!-- Header -->
+  <header class="bg-[#2b2d31] border-b border-[#3f4147] sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl accent-bg flex items-center justify-center shadow-lg">
+          <i data-lucide="boxes" class="w-6 h-6 text-white"></i>
         </div>
-    </header>
-
-    <!-- ==================== CONTENU PRINCIPAL ==================== -->
-    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
-
-        <!-- Badge source mobile -->
-        <div class="flex md:hidden items-center justify-between px-3.5 py-2 rounded-xl bg-vault-card border border-vault-border text-xs">
-            <div class="flex items-center gap-2 font-semibold text-gray-200">
-                <span id="sourceDotMobile" class="w-2 h-2 rounded-full bg-amber-400"></span>
-                <span id="sourceLabelMobile">Chargement...</span>
-            </div>
-            <button onclick="openHelpModal()" class="text-[11px] accent-text font-semibold cursor-pointer">Guide GitHub Pages →</button>
+        <div>
+          <h1 class="text-xl font-bold tracking-tight flex items-center gap-2">
+            ModVault
+            <span id="sourceBadge" class="text-xs font-medium px-2 py-0.5 rounded-full bg-[#3f4147] text-gray-300">
+              Chargement...
+            </span>
+          </h1>
+          <p class="text-xs text-gray-400">Classeur de mods partagé pour les serveurs</p>
         </div>
+      </div>
 
-        <!-- Barre d'onglets serveurs -->
-        <section class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
-            <div id="tabsContainer" class="flex items-center gap-2"></div>
-            <button onclick="openNewTabModal()" class="px-3.5 py-2.5 rounded-xl bg-vault-card hover:bg-vault-cardHover border border-dashed border-vault-border hover:border-gray-400 text-xs font-semibold text-gray-300 hover:text-white transition flex items-center gap-1.5 shrink-0 cursor-pointer">
-                <i data-lucide="plus" class="w-3.5 h-3.5"></i>
-                <span>Nouvel onglet</span>
-            </button>
-        </section>
+      <div class="flex flex-wrap items-center gap-2">
+        <button onclick="loadFromJson(true)" class="px-3 py-1.5 rounded-lg bg-[#313338] hover:bg-[#3f4147] border border-[#3f4147] text-xs font-medium flex items-center gap-1.5 transition" title="Recharger mods.json depuis GitHub">
+          <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+          Recharger
+        </button>
+        <a href="https://github.com/pcochet74-dotcom/ModVault-Classeur-de-Mods/issues/new?template=proposer-un-mod.yml" target="_blank" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-medium flex items-center gap-1.5 transition">
+          <i data-lucide="git-pull-request" class="w-3.5 h-3.5"></i>
+          Proposer via GitHub
+        </a>
+        <button onclick="exportJson()" class="px-3 py-1.5 rounded-lg bg-[#313338] hover:bg-[#3f4147] border border-[#3f4147] text-xs font-medium flex items-center gap-1.5 transition">
+          <i data-lucide="download" class="w-3.5 h-3.5"></i>
+          Exporter mods.json
+        </button>
+        <label class="px-3 py-1.5 rounded-lg bg-[#313338] hover:bg-[#3f4147] border border-[#3f4147] text-xs font-medium flex items-center gap-1.5 cursor-pointer transition">
+          <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+          Importer JSON
+          <input type="file" accept=".json" onchange="importJson(event)" class="hidden" />
+        </label>
+        <button onclick="openModModal()" class="px-3.5 py-1.5 rounded-lg accent-bg hover:opacity-90 text-white text-xs font-semibold flex items-center gap-1.5 transition shadow">
+          <i data-lucide="plus" class="w-4 h-4"></i>
+          Ajouter un mod
+        </button>
+      </div>
+    </div>
+  </header>
 
-        <!-- Cartes statistiques -->
-        <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-            <div class="bg-vault-card border border-vault-border rounded-2xl p-4 flex items-center justify-between">
-                <div>
-                    <p class="text-[11px] font-semibold uppercase tracking-wider text-vault-muted">Total</p>
-                    <p id="statTotal" class="text-2xl sm:text-3xl font-extrabold text-white mt-1">0</p>
-                </div>
-                <div class="w-10 h-10 rounded-xl accent-soft-bg border accent-border flex items-center justify-center accent-text">
-                    <i data-lucide="layers" class="w-5 h-5"></i>
-                </div>
-            </div>
-            <div class="bg-vault-card border border-vault-border rounded-2xl p-4 flex items-center justify-between">
-                <div>
-                    <p class="text-[11px] font-semibold uppercase tracking-wider text-vault-muted">À tester</p>
-                    <p id="statToTest" class="text-2xl sm:text-3xl font-extrabold text-amber-400 mt-1">0</p>
-                </div>
-                <div class="w-10 h-10 rounded-xl bg-amber-500/10 border border-amber-500/25 flex items-center justify-center text-amber-400">
-                    <i data-lucide="flask-conical" class="w-5 h-5"></i>
-                </div>
-            </div>
-            <div class="bg-vault-card border border-vault-border rounded-2xl p-4 flex items-center justify-between">
-                <div>
-                    <p class="text-[11px] font-semibold uppercase tracking-wider text-vault-muted">Validés</p>
-                    <p id="statValidated" class="text-2xl sm:text-3xl font-extrabold text-emerald-400 mt-1">0</p>
-                </div>
-                <div class="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/25 flex items-center justify-center text-emerald-400">
-                    <i data-lucide="check-circle-2" class="w-5 h-5"></i>
-                </div>
-            </div>
-            <div class="bg-vault-card border border-vault-border rounded-2xl p-4 flex items-center justify-between">
-                <div>
-                    <p class="text-[11px] font-semibold uppercase tracking-wider text-vault-muted">Ajoutés</p>
-                    <p id="statAdded" class="text-2xl sm:text-3xl font-extrabold text-sky-400 mt-1">0</p>
-                </div>
-                <div class="w-10 h-10 rounded-xl bg-sky-500/10 border border-sky-500/25 flex items-center justify-center text-sky-400">
-                    <i data-lucide="server" class="w-5 h-5"></i>
-                </div>
-            </div>
-        </section>
+  <!-- Onglets serveurs -->
+  <div class="bg-[#232428] border-b border-[#3f4147]">
+    <div class="max-w-7xl mx-auto px-4 flex items-center gap-2 overflow-x-auto py-2" id="tabsContainer"></div>
+  </div>
 
-        <!-- Barre de recherche, filtres & bouton ajouter -->
-        <section class="bg-vault-panel/80 border border-vault-border rounded-2xl p-3.5 sm:p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-            <!-- Recherche -->
-            <div class="relative flex-1 max-w-md">
-                <i data-lucide="search" class="w-4 h-4 text-vault-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-                <input
-                    type="text"
-                    id="searchInput"
-                    oninput="renderMods()"
-                    placeholder="Rechercher un mod, une catégorie, une note..."
-                    class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-vault-bg border border-vault-border text-sm text-white placeholder-vault-muted accent-ring transition"
-                >
-            </div>
+  <!-- Contenu principal -->
+  <main class="max-w-7xl w-full mx-auto px-4 py-6 flex-1 space-y-6">
 
-            <!-- Filtres + Bouton Ajouter -->
-            <div class="flex flex-wrap items-center justify-between lg:justify-end gap-2">
-                <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
-                    <button onclick="setStatusFilter('Tous')" data-filter="Tous" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold border transition cursor-pointer shrink-0">Tous</button>
-                    <button onclick="setStatusFilter('À tester')" data-filter="À tester" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold border transition cursor-pointer shrink-0">À tester</button>
-                    <button onclick="setStatusFilter('Validé')" data-filter="Validé" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold border transition cursor-pointer shrink-0">Validés</button>
-                    <button onclick="setStatusFilter('Ajouté')" data-filter="Ajouté" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold border transition cursor-pointer shrink-0">Ajoutés</button>
-                </div>
+    <!-- Compteurs -->
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3" id="statsContainer"></div>
 
-                <button onclick="openModModal()" class="px-4 py-2.5 rounded-xl accent-bg accent-bg-hover text-white text-xs sm:text-sm font-bold transition flex items-center gap-2 shrink-0 cursor-pointer shadow-lg">
-                    <i data-lucide="plus-circle" class="w-4 h-4"></i>
-                    <span>Ajouter un mod</span>
-                </button>
-            </div>
-        </section>
-
-        <!-- Grille des mods -->
-        <section id="modsGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></section>
-
-        <!-- État vide -->
-        <section id="emptyState" class="hidden bg-vault-panel border border-dashed border-vault-border rounded-2xl p-10 text-center">
-            <div class="w-14 h-14 mx-auto rounded-2xl accent-soft-bg border accent-border flex items-center justify-center accent-text mb-4">
-                <i data-lucide="inbox" class="w-7 h-7"></i>
-            </div>
-            <h3 class="text-base font-bold text-white">Aucun mod trouvé</h3>
-            <p class="text-xs sm:text-sm text-vault-muted mt-1 max-w-sm mx-auto">Ajoute un nouveau mod dans cet onglet ou ajuste tes filtres de recherche.</p>
-            <button onclick="openModModal()" class="mt-5 px-4 py-2.5 rounded-xl accent-bg accent-bg-hover text-white text-xs font-bold inline-flex items-center gap-2 cursor-pointer">
-                <i data-lucide="plus" class="w-4 h-4"></i>
-                Ajouter le premier mod
-            </button>
-        </section>
-    </main>
-
-    <!-- ==================== MODALE : AJOUTER / MODIFIER UN MOD ==================== -->
-    <div id="modModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4">
-        <div class="bg-vault-panel border border-vault-border rounded-2xl w-full max-w-lg p-6 shadow-2xl animate-enter">
-            <div class="flex items-center justify-between mb-5">
-                <h3 id="modModalTitle" class="text-lg font-extrabold text-white">Ajouter un mod</h3>
-                <button onclick="closeModModal()" class="p-1.5 rounded-lg text-gray-400 hover:text-white hover:bg-vault-card cursor-pointer">
-                    <i data-lucide="x" class="w-4 h-4"></i>
-                </button>
-            </div>
-            <form id="modForm" onsubmit="handleSaveMod(event)" class="space-y-4">
-                <input type="hidden" id="modId">
-                <div>
-                    <label class="block text-xs font-semibold text-gray-300 mb-1.5">Nom du mod <span class="text-red-400">*</span></label>
-                    <input type="text" id="modName" required placeholder="Ex: The Man From The Fog" class="w-full px-3.5 py-2.5 rounded-xl bg-vault-bg border border-vault-border text-sm text-white placeholder-vault-muted accent-ring">
-                </div>
-                <div>
-                    <label class="block text-xs font-semibold text-gray-300 mb-1.5">Lien / URL <span class="text-red-400">*</span></label>
-                    <input type="url" id="modUrl" required placeholder="https://www.curseforge.com/..." class="w-full px-3.5 py-2.5 rounded-xl bg-vault-bg border border-vault-border text-sm text-white font-mono placeholder-vault-muted accent-ring">
-                </div>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div>
-                        <label class="block text-xs font-semibold text-gray-300 mb-1.5">Catégorie</label>
-                        <select id="modCategory" class="w-full px-3.5 py-2.5 rounded-xl bg-vault-bg border border-vault-border text-sm text-white accent-ring cursor-pointer">
-                            <option value="Gameplay">🎮 Gameplay</option>
-                            <option value="Map">🗺️ Map</option>
-                            <option value="Cosmétique">✨ Cosmétique</option>
-                            <option value="Son/Ambiance">🔊 Son/Ambiance</option>
-                            <option value="Monstre">👹 Monstre</option>
-                            <option value="Utilitaire">🛠️ Utilitaire</option>
-                            <option value="Événement">🎯 Événement</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-gray-300 mb-1.5">Statut</label>
-                        <select id="modStatus" class="w-full px-3.5 py-2.5 rounded-xl bg-vault-bg border border-vault-border text-sm text-white accent-ring cursor-pointer">
-                            <option value="À tester">🟡 À tester</option>
-                            <option value="Validé">🟢 Validé</option>
-                            <option value="Ajouté">🔵 Ajouté</option>
-                        </select>
-                    </div>
-                </div>
-                <div>
-                    <label class="block text-xs font-semibold text-gray-300 mb-1.5">Note / Commentaire</label>
-                    <textarea id="modNote" rows="2" placeholder="Pourquoi ce mod est cool, compatibilité, version..." class="w-full px-3.5 py-2.5 rounded-xl bg-vault-bg border border-vault-border text-sm text-white placeholder-vault-muted accent-ring resize-none"></textarea>
-                </div>
-                <div class="flex justify-end gap-2 pt-2">
-                    <button type="button" onclick="closeModModal()" class="px-4 py-2 rounded-xl bg-vault-card hover:bg-vault-cardHover border border-vault-border text-gray-300 text-sm font-semibold cursor-pointer">Annuler</button>
-                    <button type="submit" id="modSubmitBtn" class="px-4 py-2 rounded-xl accent-bg accent-bg-hover text-white text-sm font-bold cursor-pointer">Ajouter</button>
-                </div>
-            </form>
-        </div>
+    <!-- Barre de recherche & Filtres -->
+    <div class="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
+      <div class="relative flex-1 max-w-md">
+        <i data-lucide="search" class="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+        <input id="searchInput" type="text" oninput="renderMods()" placeholder="Rechercher un mod, une catégorie ou une note..." class="w-full pl-9 pr-3 py-2 rounded-lg bg-[#2b2d31] border border-[#3f4147] text-sm focus:outline-none focus:border-[var(--accent)]" />
+      </div>
+      <div class="flex items-center gap-2 overflow-x-auto" id="statusFilters"></div>
     </div>
 
-    <!-- ==================== MODALE : NOUVEL ONGLET ==================== -->
-    <div id="newTabModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4">
-        <div class="bg-vault-panel border border-vault-border rounded-2xl w-full max-w-md p-6 shadow-2xl animate-enter">
-            <div class="flex items-center justify-between mb-5">
-                <h3 class="text-lg font-extrabold text-white">Nouvel onglet serveur</h3>
-                <button onclick="closeNewTabModal()" class="p-1.5 rounded-lg text-gray-400 hover:text-white hover:bg-vault-card cursor-pointer">
-                    <i data-lucide="x" class="w-4 h-4"></i>
-                </button>
-            </div>
-            <form onsubmit="handleCreateTab(event)" class="space-y-4">
-                <div class="grid grid-cols-4 gap-3">
-                    <div class="col-span-1">
-                        <label class="block text-xs font-semibold text-gray-300 mb-1.5">Emoji</label>
-                        <input type="text" id="newTabEmoji" value="🚀" maxlength="4" class="w-full px-2 py-2.5 rounded-xl bg-vault-bg border border-vault-border text-center text-lg accent-ring">
-                    </div>
-                    <div class="col-span-3">
-                        <label class="block text-xs font-semibold text-gray-300 mb-1.5">Nom du serveur <span class="text-red-400">*</span></label>
-                        <input type="text" id="newTabName" required placeholder="Ex: Serveur Survie" class="w-full px-3.5 py-2.5 rounded-xl bg-vault-bg border border-vault-border text-sm text-white placeholder-vault-muted accent-ring">
-                    </div>
-                </div>
-                <div>
-                    <label class="block text-xs font-semibold text-gray-300 mb-2">Couleur d'accentuation</label>
-                    <div id="colorPicker" class="flex flex-wrap gap-2.5"></div>
-                </div>
-                <div class="flex justify-end gap-2 pt-2">
-                    <button type="button" onclick="closeNewTabModal()" class="px-4 py-2 rounded-xl bg-vault-card hover:bg-vault-cardHover border border-vault-border text-gray-300 text-sm font-semibold cursor-pointer">Annuler</button>
-                    <button type="submit" class="px-4 py-2 rounded-xl accent-bg accent-bg-hover text-white text-sm font-bold cursor-pointer">Créer</button>
-                </div>
-            </form>
-        </div>
+    <!-- Grille des mods -->
+    <div id="modsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+
+    <!-- État vide -->
+    <div id="emptyState" class="hidden text-center py-16 bg-[#2b2d31] rounded-xl border border-dashed border-[#3f4147]">
+      <i data-lucide="package-open" class="w-12 h-12 text-gray-500 mx-auto mb-3"></i>
+      <h3 class="text-lg font-semibold text-gray-200">Aucun mod trouvé</h3>
+      <p class="text-sm text-gray-400 mt-1">Ajoute un mod manuellement ou propose-le via GitHub Issues.</p>
     </div>
+  </main>
 
-    <!-- ==================== MODALE : GUIDE GITHUB PAGES ==================== -->
-    <div id="helpModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4">
-        <div class="bg-vault-panel border border-vault-border rounded-2xl w-full max-w-lg p-6 shadow-2xl animate-enter">
-            <div class="flex items-start justify-between gap-4 mb-5">
-                <div>
-                    <h3 class="text-lg font-extrabold text-white">Publier la liste sur GitHub Pages</h3>
-                    <p class="text-xs text-vault-muted mt-0.5">Tout le monde verra les mêmes mods grâce au fichier <code class="text-gray-200 font-mono">mods.json</code>.</p>
-                </div>
-                <button onclick="closeHelpModal()" class="p-1.5 rounded-lg text-gray-400 hover:text-white hover:bg-vault-card cursor-pointer">
-                    <i data-lucide="x" class="w-4 h-4"></i>
-                </button>
-            </div>
-            <ol class="space-y-3 text-sm text-gray-200">
-                <li class="flex gap-3 bg-vault-card border border-vault-border rounded-xl p-3.5">
-                    <span class="w-6 h-6 rounded-full accent-soft-bg accent-text border accent-border flex items-center justify-center text-xs font-bold shrink-0">1</span>
-                    <div>
-                        <strong class="text-white">Gère tes onglets et tes mods</strong>
-                        <p class="text-xs text-vault-muted mt-0.5">Chaque modification est enregistrée instantanément dans ton navigateur pendant que tu édites.</p>
-                    </div>
-                </li>
-                <li class="flex gap-3 bg-vault-card border border-vault-border rounded-xl p-3.5">
-                    <span class="w-6 h-6 rounded-full accent-soft-bg accent-text border accent-border flex items-center justify-center text-xs font-bold shrink-0">2</span>
-                    <div>
-                        <strong class="text-white">Clique sur « Exporter mods.json »</strong>
-                        <p class="text-xs text-vault-muted mt-0.5">Un fichier nommé exactement <code class="text-emerald-400 font-mono">mods.json</code> est téléchargé sur ton ordinateur.</p>
-                    </div>
-                </li>
-                <li class="flex gap-3 bg-vault-card border border-vault-border rounded-xl p-3.5">
-                    <span class="w-6 h-6 rounded-full accent-soft-bg accent-text border accent-border flex items-center justify-center text-xs font-bold shrink-0">3</span>
-                    <div>
-                        <strong class="text-white">Dépose <code class="font-mono text-gray-200">mods.json</code> à côté de <code class="font-mono text-gray-200">index.html</code></strong>
-                        <p class="text-xs text-vault-muted mt-0.5">Sur ton dépôt GitHub, remplace le fichier et push. Tous les visiteurs verront la nouvelle liste dès l'ouverture.</p>
-                    </div>
-                </li>
-            </ol>
-            <div class="flex justify-end mt-5">
-                <button onclick="closeHelpModal()" class="px-4 py-2 rounded-xl accent-bg accent-bg-hover text-white text-sm font-bold cursor-pointer">Compris</button>
-            </div>
+  <!-- Modale Ajout / Édition de Mod -->
+  <div id="modModal" class="fixed inset-0 bg-black/70 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+    <div class="bg-[#2b2d31] border border-[#3f4147] rounded-2xl w-full max-w-md p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 id="modModalTitle" class="text-lg font-bold">Ajouter un mod</h2>
+        <button onclick="closeModModal()" class="text-gray-400 hover:text-white">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="modForm" onsubmit="saveMod(event)" class="space-y-3">
+        <input type="hidden" id="modId" />
+        <div>
+          <label class="block text-xs text-gray-400 mb-1">Nom du mod *</label>
+          <input id="modName" required type="text" placeholder="Ex: Proximity Voice Chat" class="w-full px-3 py-2 rounded-lg bg-[#1e1f22] border border-[#3f4147] text-sm focus:outline-none focus:border-[var(--accent)]" />
         </div>
-    </div>
-
-    <!-- ==================== MODALE : CONFIRMATION SUPPRESSION ==================== -->
-    <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4">
-        <div class="bg-vault-panel border border-vault-border rounded-2xl w-full max-w-sm p-6 shadow-2xl animate-enter">
-            <h3 id="confirmTitle" class="text-base font-extrabold text-white">Confirmer la suppression</h3>
-            <p id="confirmMessage" class="text-xs text-vault-muted mt-2"></p>
-            <div class="flex justify-end gap-2 mt-5">
-                <button onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl bg-vault-card hover:bg-vault-cardHover border border-vault-border text-gray-300 text-xs font-semibold cursor-pointer">Annuler</button>
-                <button id="confirmOkBtn" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs font-bold cursor-pointer">Supprimer</button>
-            </div>
+        <div>
+          <label class="block text-xs text-gray-400 mb-1">Lien du mod *</label>
+          <input id="modUrl" required type="url" placeholder="https://..." class="w-full px-3 py-2 rounded-lg bg-[#1e1f22] border border-[#3f4147] text-sm focus:outline-none focus:border-[var(--accent)]" />
         </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs text-gray-400 mb-1">Catégorie</label>
+            <input id="modCategory" type="text" placeholder="Fun, Audio, Map..." class="w-full px-3 py-2 rounded-lg bg-[#1e1f22] border border-[#3f4147] text-sm focus:outline-none focus:border-[var(--accent)]" />
+          </div>
+          <div>
+            <label class="block text-xs text-gray-400 mb-1">Statut</label>
+            <select id="modStatus" class="w-full px-3 py-2 rounded-lg bg-[#1e1f22] border border-[#3f4147] text-sm focus:outline-none focus:border-[var(--accent)]">
+              <option value="À tester">À tester</option>
+              <option value="Validé">Validé</option>
+              <option value="Ajouté">Ajouté</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs text-gray-400 mb-1">Note / Description</label>
+          <textarea id="modNote" rows="3" placeholder="Détails, version, compatibilité..." class="w-full px-3 py-2 rounded-lg bg-[#1e1f22] border border-[#3f4147] text-sm focus:outline-none focus:border-[var(--accent)]"></textarea>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModModal()" class="px-4 py-2 rounded-lg bg-[#3f4147] hover:bg-[#4e5058] text-xs font-medium">Annuler</button>
+          <button type="submit" class="px-4 py-2 rounded-lg accent-bg hover:opacity-90 text-white text-xs font-semibold">Enregistrer</button>
+        </div>
+      </form>
     </div>
+  </div>
 
-    <!-- ==================== CONTENEUR DE TOASTS ==================== -->
-    <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 bg-[#2b2d31] border border-[#3f4147] text-white px-4 py-2.5 rounded-xl shadow-xl text-xs font-medium hidden items-center gap-2 z-50">
+    <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
+    <span id="toastMsg">OK</span>
+  </div>
 
-    <!-- ==================== LOGIQUE JAVASCRIPT ==================== -->
-    <script>
-        const STORAGE_KEY = 'modvault_data_v2';
+  <script>
+    const STORAGE_KEY = 'modvault_data_v1';
+    const STATUSES = ['Tous', 'À tester', 'Validé', 'Ajouté'];
 
-        // Palette proposée lors de la création d'un onglet
-        const ACCENT_PALETTE = [
-            { primary: '#d946ef', secondary: '#ec4899', name: 'Rose / Violet' },
-            { primary: '#06b6d4', secondary: '#22d3ee', name: 'Cyan' },
-            { primary: '#ef4444', secondary: '#dc2626', name: 'Rouge sang' },
-            { primary: '#10b981', secondary: '#34d399', name: 'Émeraude' },
-            { primary: '#f59e0b', secondary: '#fbbf24', name: 'Ambre' },
-            { primary: '#6366f1', secondary: '#818cf8', name: 'Indigo' }
-        ];
+    const DEFAULT_DATA = {
+      servers: [
+        { id: 'wtf', name: 'Serveur WTF', emoji: '🤪', color: '#d946ef', mods: [] },
+        { id: 'event', name: 'Serveur Event', emoji: '🎉', color: '#06b6d4', mods: [] },
+        { id: 'horreur', name: 'Serveur Horreur', emoji: '👻', color: '#ef4444', mods: [] }
+      ]
+    };
 
-        // Données de démonstration par défaut
-        const defaultState = {
-            activeTabId: 'wtf',
-            tabs: [
-                {
-                    id: 'wtf',
-                    emoji: '🤪',
-                    name: 'Serveur WTF',
-                    color: '#d946ef',
-                    secondaryColor: '#ec4899',
-                    mods: [
-                        {
-                            id: 'wtf-1',
-                            name: 'Physics Gravity Chaos',
-                            url: 'https://modrinth.com/mods',
-                            category: 'Gameplay',
-                            note: 'Inverse la gravité toutes les 5 minutes de façon aléatoire.',
-                            status: 'À tester',
-                            createdAt: Date.now() - 86400000 * 2
-                        },
-                        {
-                            id: 'wtf-2',
-                            name: 'Giant Duck Mounts',
-                            url: 'https://steamcommunity.com/workshop/',
-                            category: 'Cosmétique',
-                            note: 'Des canards géants volants, parfait pour le thème.',
-                            status: 'Ajouté',
-                            createdAt: Date.now() - 3600000 * 5
-                        }
-                    ]
-                },
-                {
-                    id: 'event',
-                    emoji: '🎉',
-                    name: 'Serveur Event',
-                    color: '#06b6d4',
-                    secondaryColor: '#22d3ee',
-                    mods: [
-                        {
-                            id: 'evt-1',
-                            name: 'Mega Obstacle Arena',
-                            url: 'https://modrinth.com/plugins',
-                            category: 'Map',
-                            note: 'Parfait pour la soirée tournoi de samedi prochain.',
-                            status: 'Validé',
-                            createdAt: Date.now() - 86400000 * 3
-                        },
-                        {
-                            id: 'evt-2',
-                            name: 'Auto-Team Balancer Pro',
-                            url: 'https://modrinth.com/',
-                            category: 'Utilitaire',
-                            note: 'Évite de perdre 15 min à faire les équipes à la main.',
-                            status: 'Ajouté',
-                            createdAt: Date.now() - 3600000 * 2
-                        }
-                    ]
-                },
-                {
-                    id: 'horreur',
-                    emoji: '👻',
-                    name: 'Serveur Horreur',
-                    color: '#ef4444',
-                    secondaryColor: '#dc2626',
-                    mods: [
-                        {
-                            id: 'hor-1',
-                            name: 'The Whispering Stalker',
-                            url: 'https://www.curseforge.com/minecraft/mc-mods/the-man-from-the-fog',
-                            category: 'Monstre',
-                            note: 'Apparaît seulement dans le brouillard épais la nuit.',
-                            status: 'Validé',
-                            createdAt: Date.now() - 86400000 * 4
-                        },
-                        {
-                            id: 'hor-2',
-                            name: 'Ambient Caves & Distant Steps',
-                            url: 'https://modrinth.com/mod/ambientsounds',
-                            category: 'Son/Ambiance',
-                            note: 'Immersion totale au casque, petits bruits de pas.',
-                            status: 'Ajouté',
-                            createdAt: Date.now() - 86400000
-                        }
-                    ]
-                }
-            ]
-        };
+    let state = {
+      data: structuredClone(DEFAULT_DATA),
+      activeServerId: 'wtf',
+      activeStatus: 'Tous'
+    };
 
-        let state = loadState();
-        let currentStatusFilter = 'Tous';
-        let selectedPalette = ACCENT_PALETTE[0];
-        let confirmCallback = null;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastMsg').textContent = msg;
+      toast.classList.remove('hidden');
+      toast.classList.add('flex');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+        toast.classList.remove('flex');
+      }, 2800);
+    }
 
-        // ==================== UTILITAIRES ====================
-        function hexToRgb(hex) {
-            const clean = hex.replace('#', '');
-            const num = parseInt(clean.length === 3 ? clean.split('').map(c => c + c).join('') : clean, 16);
-            return `${(num >> 16) & 255}, ${(num >> 8) & 255}, ${num & 255}`;
+    function setSourceBadge(text, isRemote) {
+      const badge = document.getElementById('sourceBadge');
+      badge.textContent = text;
+      badge.className = isRemote
+        ? 'text-xs font-medium px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
+        : 'text-xs font-medium px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30';
+    }
+
+    function saveLocal() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state.data));
+    }
+
+    async function loadFromJson(forceNotify = false) {
+      try {
+        const res = await fetch('./mods.json?t=' + Date.now());
+        if (!res.ok) throw new Error('mods.json introuvable');
+        const json = await res.json();
+        if (json && Array.isArray(json.servers)) {
+          state.data = json;
+          saveLocal();
+          if (!state.data.servers.some(s => s.id === state.activeServerId)) {
+            state.activeServerId = state.data.servers[0]?.id || 'wtf';
+          }
+          setSourceBadge('Source : mods.json', true);
+          if (forceNotify) showToast('mods.json rechargé depuis GitHub !');
+          renderAll();
+          return;
         }
-
-        function escapeHtml(str) {
-            return String(str || '')
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;')
-                .replace(/'/g, '&#39;');
+      } catch (e) {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          state.data = JSON.parse(saved);
+          setSourceBadge('Source : local', false);
+        } else {
+          state.data = structuredClone(DEFAULT_DATA);
+          setSourceBadge('Source : défaut', false);
         }
+        if (forceNotify) showToast('mods.json absent, utilisation du stockage local.');
+        renderAll();
+      }
+    }
 
-        function getActiveTab() {
-            return state.tabs.find(t => t.id === state.activeTabId) || state.tabs[0];
+    function getActiveServer() {
+      return state.data.servers.find(s => s.id === state.activeServerId) || state.data.servers[0];
+    }
+
+    function renderAll() {
+      const server = getActiveServer();
+      if (server) {
+        document.documentElement.style.setProperty('--accent', server.color || '#a855f7');
+      }
+      renderTabs();
+      renderStats();
+      renderFilters();
+      renderMods();
+      lucide.createIcons();
+    }
+
+    function renderTabs() {
+      const container = document.getElementById('tabsContainer');
+      container.innerHTML = state.data.servers.map(s => {
+        const active = s.id === state.activeServerId;
+        return `
+          <button onclick="selectServer('${s.id}')"
+            class="px-3.5 py-2 rounded-lg text-sm font-medium flex items-center gap-2 whitespace-nowrap transition border ${
+              active
+                ? 'bg-[#313338] text-white border-[var(--accent)] shadow'
+                : 'bg-transparent text-gray-400 border-transparent hover:bg-[#2b2d31] hover:text-gray-200'
+            }">
+            <span>${s.emoji || '📁'}</span>
+            <span>${s.name}</span>
+            <span class="text-xs px-1.5 py-0.5 rounded-full bg-[#1e1f22] text-gray-300">${(s.mods || []).length}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectServer(id) {
+      state.activeServerId = id;
+      renderAll();
+    }
+
+    function renderStats() {
+      const mods = getActiveServer()?.mods || [];
+      const counts = {
+        total: mods.length,
+        test: mods.filter(m => m.status === 'À tester').length,
+        valid: mods.filter(m => m.status === 'Validé').length,
+        added: mods.filter(m => m.status === 'Ajouté').length
+      };
+      const items = [
+        { label: 'Total', val: counts.total, color: 'text-white' },
+        { label: 'À tester', val: counts.test, color: 'text-amber-400' },
+        { label: 'Validés', val: counts.valid, color: 'text-sky-400' },
+        { label: 'Ajoutés', val: counts.added, color: 'text-emerald-400' }
+      ];
+      document.getElementById('statsContainer').innerHTML = items.map(i => `
+        <div class="bg-[#2b2d31] border border-[#3f4147] rounded-xl p-3.5 flex flex-col">
+          <span class="text-xs text-gray-400">${i.label}</span>
+          <span class="text-2xl font-bold mt-1 ${i.color}">${i.val}</span>
+        </div>
+      `).join('');
+    }
+
+    function renderFilters() {
+      document.getElementById('statusFilters').innerHTML = STATUSES.map(st => `
+        <button onclick="setStatusFilter('${st}')"
+          class="px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition border ${
+            state.activeStatus === st
+              ? 'accent-bg text-white border-transparent'
+              : 'bg-[#2b2d31] text-gray-300 border-[#3f4147] hover:bg-[#313338]'
+          }">
+          ${st}
+        </button>
+      `).join('');
+    }
+
+    function setStatusFilter(st) {
+      state.activeStatus = st;
+      renderFilters();
+      renderMods();
+    }
+
+    function statusBadgeClass(status) {
+      if (status === 'Validé') return 'bg-sky-500/20 text-sky-300 border-sky-500/30';
+      if (status === 'Ajouté') return 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30';
+      return 'bg-amber-500/20 text-amber-300 border-amber-500/30';
+    }
+
+    function renderMods() {
+      const server = getActiveServer();
+      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+      let mods = (server?.mods || []).filter(m => {
+        const matchStatus = state.activeStatus === 'Tous' || m.status === state.activeStatus;
+        const matchQuery = !q || [m.name, m.category, m.note, m.url].some(v => (v || '').toLowerCase().includes(q));
+        return matchStatus && matchQuery;
+      });
+
+      const grid = document.getElementById('modsGrid');
+      const empty = document.getElementById('emptyState');
+
+      if (!mods.length) {
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+
+      grid.innerHTML = mods.map(m => `
+        <div class="bg-[#2b2d31] border border-[#3f4147] rounded-xl p-4 flex flex-col justify-between gap-3 card-hover">
+          <div class="space-y-2">
+            <div class="flex items-start justify-between gap-2">
+              <h3 class="font-semibold text-base text-white leading-snug">${escapeHtml(m.name)}</h3>
+              <span class="text-[11px] font-medium px-2 py-0.5 rounded-full border whitespace-nowrap ${statusBadgeClass(m.status)}">
+                ${escapeHtml(m.status || 'À tester')}
+              </span>
+            </div>
+            ${m.category ? `<span class="inline-block text-[11px] px-2 py-0.5 rounded bg-[#1e1f22] text-gray-300 border border-[#3f4147]">${escapeHtml(m.category)}</span>` : ''}
+            ${m.note ? `<p class="text-xs text-gray-400 leading-relaxed">${escapeHtml(m.note)}</p>` : ''}
+          </div>
+          <div class="pt-3 border-t border-[#3f4147] flex items-center justify-between gap-2">
+            <a href="${escapeHtml(m.url)}" target="_blank" rel="noopener noreferrer" class="text-xs font-medium accent-text hover:underline flex items-center gap-1 truncate">
+              <i data-lucide="external-link" class="w-3.5 h-3.5 shrink-0"></i>
+              Ouvrir le lien
+            </a>
+            <div class="flex items-center gap-1 shrink-0">
+              <button onclick="copyLink('${escapeJs(m.url)}')" title="Copier le lien" class="p-1.5 rounded-lg hover:bg-[#3f4147] text-gray-400 hover:text-white transition">
+                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+              </button>
+              <button onclick="editMod('${m.id}')" title="Modifier" class="p-1.5 rounded-lg hover:bg-[#3f4147] text-gray-400 hover:text-white transition">
+                <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+              </button>
+              <button onclick="deleteMod('${m.id}')" title="Supprimer" class="p-1.5 rounded-lg hover:bg-red-500/20 text-gray-400 hover:text-red-400 transition">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+      lucide.createIcons();
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, s => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s]));
+    }
+    function escapeJs(str) {
+      return String(str || '').replace(/['\\]/g, '\\$&');
+    }
+
+    function copyLink(url) {
+      navigator.clipboard.writeText(url);
+      showToast('Lien copié !');
+    }
+
+    function openModModal(mod = null) {
+      document.getElementById('modModalTitle').textContent = mod ? 'Modifier le mod' : 'Ajouter un mod';
+      document.getElementById('modId').value = mod?.id || '';
+      document.getElementById('modName').value = mod?.name || '';
+      document.getElementById('modUrl').value = mod?.url || '';
+      document.getElementById('modCategory').value = mod?.category || '';
+      document.getElementById('modStatus').value = mod?.status || 'À tester';
+      document.getElementById('modNote').value = mod?.note || '';
+      const modal = document.getElementById('modModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeModModal() {
+      const modal = document.getElementById('modModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function saveMod(e) {
+      e.preventDefault();
+      const server = getActiveServer();
+      const id = document.getElementById('modId').value;
+      const entry = {
+        id: id || 'mod-' + Date.now(),
+        name: document.getElementById('modName').value.trim(),
+        url: document.getElementById('modUrl').value.trim(),
+        category: document.getElementById('modCategory').value.trim() || 'Général',
+        status: document.getElementById('modStatus').value,
+        note: document.getElementById('modNote').value.trim(),
+        addedAt: new Date().toISOString().split('T')[0]
+      };
+      if (!Array.isArray(server.mods)) server.mods = [];
+      if (id) {
+        const idx = server.mods.findIndex(m => m.id === id);
+        if (idx !== -1) server.mods[idx] = entry;
+      } else {
+        server.mods.unshift(entry);
+      }
+      saveLocal();
+      closeModModal();
+      renderAll();
+      showToast('Mod enregistré (pense à exporter mods.json pour partager).');
+    }
+
+    function editMod(id) {
+      const mod = (getActiveServer()?.mods || []).find(m => m.id === id);
+      if (mod) openModModal(mod);
+    }
+
+    function deleteMod(id) {
+      if (!confirm('Supprimer ce mod ?')) return;
+      const server = getActiveServer();
+      server.mods = (server.mods || []).filter(m => m.id !== id);
+      saveLocal();
+      renderAll();
+      showToast('Mod supprimé.');
+    }
+
+    function exportJson() {
+      const blob = new Blob([JSON.stringify(state.data, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'mods.json';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('mods.json téléchargé !');
+    }
+
+    function importJson(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          const json = JSON.parse(e.target.result);
+          if (!json || !Array.isArray(json.servers)) throw new Error();
+          state.data = json;
+          state.activeServerId = json.servers[0]?.id || 'wtf';
+          saveLocal();
+          renderAll();
+          showToast('JSON importé avec succès !');
+        } catch {
+          alert('Fichier JSON invalide.');
         }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
 
-        function applyTabTheme(tab) {
-            if (!tab) return;
-            const primary = tab.color || '#d946ef';
-            const secondary = tab.secondaryColor || primary;
-            document.documentElement.style.setProperty('--accent', primary);
-            document.documentElement.style.setProperty('--accent-secondary', secondary);
-            document.documentElement.style.setProperty('--accent-rgb', hexToRgb(primary));
-        }
-
-        function getDomain(url) {
-            try {
-                return new URL(url).hostname.replace(/^www\./, '');
-            } catch {
-                return 'lien';
-            }
-        }
-
-        function normalizeStatus(status) {
-            if (status === 'Ajouté au serv') return 'Ajouté';
-            if (['À tester', 'Validé', 'Ajouté'].includes(status)) return status;
-            return 'À tester';
-        }
-
-        function nextStatus(current) {
-            const order = ['À tester', 'Validé', 'Ajouté'];
-            const idx = order.indexOf(normalizeStatus(current));
-            return order[(idx + 1) % order.length];
-        }
-
-        function getStatusMeta(status) {
-            const s = normalizeStatus(status);
-            if (s === 'Validé') {
-                return { label: 'Validé', dot: 'bg-emerald-400', cls: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30 hover:bg-emerald-500/25' };
-            }
-            if (s === 'Ajouté') {
-                return { label: 'Ajouté', dot: 'bg-sky-400', cls: 'bg-sky-500/15 text-sky-300 border-sky-500/30 hover:bg-sky-500/25' };
-            }
-            return { label: 'À tester', dot: 'bg-amber-400', cls: 'bg-amber-500/15 text-amber-300 border-amber-500/30 hover:bg-amber-500/25' };
-        }
-
-        // ==================== STOCKAGE & MODS.JSON ====================
-        function loadState() {
-            try {
-                const raw = localStorage.getItem(STORAGE_KEY);
-                if (!raw) return JSON.parse(JSON.stringify(defaultState));
-                const parsed = JSON.parse(raw);
-                if (!parsed || !Array.isArray(parsed.tabs) || parsed.tabs.length === 0) {
-                    return JSON.parse(JSON.stringify(defaultState));
-                }
-                return parsed;
-            } catch {
-                return JSON.parse(JSON.stringify(defaultState));
-            }
-        }
-
-        function saveState(markLocal = true) {
-            try {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-                if (markLocal) updateSourceIndicator('local');
-            } catch {
-                showToast('Impossible de sauvegarder en local', '⚠️');
-            }
-        }
-
-        function updateSourceIndicator(source) {
-            const pairs = [
-                { dot: document.getElementById('sourceDot'), label: document.getElementById('sourceLabel') },
-                { dot: document.getElementById('sourceDotMobile'), label: document.getElementById('sourceLabelMobile') }
-            ];
-            pairs.forEach(({ dot, label }) => {
-                if (!dot || !label) return;
-                if (source === 'remote') {
-                    dot.className = 'w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.7)]';
-                    label.textContent = 'Source : mods.json';
-                } else {
-                    dot.className = 'w-2 h-2 rounded-full bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.6)]';
-                    label.textContent = 'Source : stockage local';
-                }
-            });
-        }
-
-        async function reloadFromRemoteJson(isManual = false) {
-            const icon = document.getElementById('reloadIcon');
-            if (icon) icon.classList.add('animate-spin');
-            try {
-                const res = await fetch(`./mods.json?t=${Date.now()}`, { cache: 'no-store' });
-                if (!res.ok) throw new Error('HTTP ' + res.status);
-                const remote = await res.json();
-                if (!remote || !Array.isArray(remote.tabs) || remote.tabs.length === 0) {
-                    throw new Error('Format mods.json invalide');
-                }
-                state = remote;
-                if (!state.tabs.find(t => t.id === state.activeTabId)) {
-                    state.activeTabId = state.tabs[0].id;
-                }
-                saveState(false);
-                updateSourceIndicator('remote');
-                renderAll();
-                if (isManual) showToast('Liste synchronisée avec mods.json !', '✅');
-                return true;
-            } catch {
-                if (isManual) showToast('mods.json introuvable (mode stockage local)', '⚠️');
-                return false;
-            } finally {
-                if (icon) setTimeout(() => icon.classList.remove('animate-spin'), 300);
-            }
-        }
-
-        function exportData() {
-            const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = 'mods.json';
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            URL.revokeObjectURL(url);
-            showToast('mods.json téléchargé ! Prêt pour GitHub Pages.', '💾');
-        }
-
-        function importData(event) {
-            const file = event.target.files?.[0];
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = (e) => {
-                try {
-                    const parsed = JSON.parse(e.target.result);
-                    if (!parsed || !Array.isArray(parsed.tabs) || parsed.tabs.length === 0) {
-                        throw new Error('Structure invalide');
-                    }
-                    state = parsed;
-                    if (!state.tabs.find(t => t.id === state.activeTabId)) {
-                        state.activeTabId = state.tabs[0].id;
-                    }
-                    saveState(true);
-                    renderAll();
-                    showToast(`Import réussi (${file.name})`, '📥');
-                } catch {
-                    showToast('Fichier JSON invalide', '❌');
-                } finally {
-                    event.target.value = '';
-                }
-            };
-            reader.readAsText(file);
-        }
-
-        // ==================== RENDU UI ====================
-        function renderAll() {
-            const tab = getActiveTab();
-            applyTabTheme(tab);
-            renderTabs();
-            renderFilterButtons();
-            renderStats();
-            renderMods();
-            lucide.createIcons();
-        }
-
-        function renderTabs() {
-            const container = document.getElementById('tabsContainer');
-            container.innerHTML = state.tabs.map(tab => {
-                const isActive = tab.id === state.activeTabId;
-                const count = (tab.mods || []).length;
-                const canDelete = state.tabs.length > 1;
-                return `
-                    <div class="tab-btn flex items-center gap-2 px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm font-bold shrink-0 cursor-pointer ${isActive ? 'tab-btn-active' : 'bg-vault-card hover:bg-vault-cardHover border-vault-border text-gray-300'}"
-                         onclick="switchTab('${escapeHtml(tab.id)}')">
-                        <span class="text-base leading-none">${escapeHtml(tab.emoji || '📁')}</span>
-                        <span>${escapeHtml(tab.name)}</span>
-                        <span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold ${isActive ? 'bg-white/15 text-white' : 'bg-vault-bg text-vault-muted'}">${count}</span>
-                        ${canDelete ? `
-                            <button onclick="event.stopPropagation(); askDeleteTab('${escapeHtml(tab.id)}')"
-                                    class="ml-0.5 p-0.5 rounded-md text-gray-400 hover:text-red-400 hover:bg-red-500/15 transition cursor-pointer"
-                                    title="Supprimer cet onglet">
-                                <i data-lucide="x" class="w-3.5 h-3.5"></i>
-                            </button>
-                        ` : ''}
-                    </div>
-                `;
-            }).join('');
-        }
-
-        function renderFilterButtons() {
-            document.querySelectorAll('.filter-btn').forEach(btn => {
-                const f = btn.getAttribute('data-filter');
-                if (f === currentStatusFilter) {
-                    btn.className = 'filter-btn px-3 py-1.5 rounded-lg text-xs font-bold border transition cursor-pointer shrink-0 accent-soft-bg accent-text accent-border';
-                } else {
-                    btn.className = 'filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold border border-vault-border bg-vault-card text-gray-300 hover:text-white hover:bg-vault-cardHover transition cursor-pointer shrink-0';
-                }
-            });
-        }
-
-        function renderStats() {
-            const tab = getActiveTab();
-            const mods = tab?.mods || [];
-            document.getElementById('statTotal').textContent = mods.length;
-            document.getElementById('statToTest').textContent = mods.filter(m => normalizeStatus(m.status) === 'À tester').length;
-            document.getElementById('statValidated').textContent = mods.filter(m => normalizeStatus(m.status) === 'Validé').length;
-            document.getElementById('statAdded').textContent = mods.filter(m => normalizeStatus(m.status) === 'Ajouté').length;
-        }
-
-        function renderMods() {
-            const tab = getActiveTab();
-            const grid = document.getElementById('modsGrid');
-            const empty = document.getElementById('emptyState');
-            const query = (document.getElementById('searchInput').value || '').trim().toLowerCase();
-
-            const filtered = (tab?.mods || []).filter(mod => {
-                const s = normalizeStatus(mod.status);
-                const matchStatus = currentStatusFilter === 'Tous' || s === currentStatusFilter;
-                const matchQuery = !query ||
-                    (mod.name || '').toLowerCase().includes(query) ||
-                    (mod.category || '').toLowerCase().includes(query) ||
-                    (mod.note || '').toLowerCase().includes(query) ||
-                    (mod.url || '').toLowerCase().includes(query);
-                return matchStatus && matchQuery;
-            });
-
-            if (filtered.length === 0) {
-                grid.innerHTML = '';
-                empty.classList.remove('hidden');
-                lucide.createIcons();
-                return;
-            }
-
-            empty.classList.add('hidden');
-            grid.innerHTML = filtered.map(mod => {
-                const meta = getStatusMeta(mod.status);
-                const domain = getDomain(mod.url);
-                return `
-                    <article class="mod-card rounded-2xl p-5 flex flex-col justify-between gap-4 animate-enter">
-                        <div class="space-y-3">
-                            <!-- En-tête : Catégorie + Badge de statut cliquable -->
-                            <div class="flex items-center justify-between gap-2">
-                                <span class="px-2.5 py-1 rounded-lg bg-vault-bg border border-vault-border text-[11px] font-semibold text-gray-300 truncate">
-                                    ${escapeHtml(mod.category || 'Gameplay')}
-                                </span>
-                                <button onclick="cycleModStatus('${escapeHtml(mod.id)}')"
-                                        class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-[11px] font-bold transition cursor-pointer shrink-0 ${meta.cls}"
-                                        title="Cliquer pour changer le statut">
-                                    <span class="w-1.5 h-1.5 rounded-full ${meta.dot}"></span>
-                                    ${meta.label}
-                                </button>
-                            </div>
-
-                            <!-- Nom & Lien -->
-                            <div>
-                                <h3 class="text-base font-extrabold text-white leading-snug break-words">${escapeHtml(mod.name)}</h3>
-                                <a href="${escapeHtml(mod.url)}" target="_blank" rel="noopener noreferrer"
-                                   class="inline-flex items-center gap-1.5 mt-1.5 text-xs font-mono accent-text hover:underline max-w-full truncate">
-                                    <i data-lucide="external-link" class="w-3.5 h-3.5 shrink-0"></i>
-                                    <span class="truncate">${escapeHtml(domain)}</span>
-                                </a>
-                            </div>
-
-                            <!-- Note -->
-                            ${mod.note ? `
-                                <p class="text-xs text-vault-muted leading-relaxed bg-vault-bg/60 border border-vault-border/70 rounded-xl p-3">
-                                    ${escapeHtml(mod.note)}
-                                </p>
-                            ` : ''}
-                        </div>
-
-                        <!-- Actions -->
-                        <div class="flex items-center justify-between gap-2 pt-3 border-t border-vault-border/70">
-                            <button onclick="copyLink('${escapeHtml(mod.url).replace(/'/g, "\\'")}')"
-                                    class="flex-1 px-3 py-2 rounded-xl bg-vault-bg hover:bg-vault-cardHover border border-vault-border text-xs font-semibold text-gray-200 hover:text-white transition flex items-center justify-center gap-1.5 cursor-pointer">
-                                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
-                                Copier le lien
-                            </button>
-                            <button onclick="openModModal('${escapeHtml(mod.id)}')"
-                                    class="p-2 rounded-xl bg-vault-bg hover:bg-vault-cardHover border border-vault-border text-gray-300 hover:text-white transition cursor-pointer"
-                                    title="Modifier">
-                                <i data-lucide="pencil" class="w-4 h-4"></i>
-                            </button>
-                            <button onclick="askDeleteMod('${escapeHtml(mod.id)}')"
-                                    class="p-2 rounded-xl bg-vault-bg hover:bg-red-500/15 border border-vault-border hover:border-red-500/35 text-gray-400 hover:text-red-400 transition cursor-pointer"
-                                    title="Supprimer">
-                                <i data-lucide="trash-2" class="w-4 h-4"></i>
-                            </button>
-                        </div>
-                    </article>
-                `;
-            }).join('');
-
-            lucide.createIcons();
-        }
-
-        // ==================== INTERACTIONS ONGLETS ====================
-        function switchTab(id) {
-            state.activeTabId = id;
-            saveState(true);
-            renderAll();
-        }
-
-        function setStatusFilter(status) {
-            currentStatusFilter = status;
-            renderFilterButtons();
-            renderMods();
-        }
-
-        function openNewTabModal() {
-            const picker = document.getElementById('colorPicker');
-            selectedPalette = ACCENT_PALETTE[0];
-            picker.innerHTML = ACCENT_PALETTE.map((p, idx) => `
-                <button type="button" onclick="selectTabColor(${idx})" data-color-idx="${idx}"
-                        class="w-9 h-9 rounded-xl border-2 transition cursor-pointer ${idx === 0 ? 'border-white scale-105' : 'border-transparent opacity-80 hover:opacity-100'}"
-                        style="background: linear-gradient(135deg, ${p.primary}, ${p.secondary});"
-                        title="${p.name}"></button>
-            `).join('');
-            document.getElementById('newTabName').value = '';
-            document.getElementById('newTabEmoji').value = '🚀';
-            const m = document.getElementById('newTabModal');
-            m.classList.remove('hidden');
-            m.classList.add('flex');
-            lucide.createIcons();
-        }
-
-        function selectTabColor(idx) {
-            selectedPalette = ACCENT_PALETTE[idx];
-            document.querySelectorAll('#colorPicker button').forEach(b => {
-                const i = Number(b.getAttribute('data-color-idx'));
-                b.className = `w-9 h-9 rounded-xl border-2 transition cursor-pointer ${i === idx ? 'border-white scale-105' : 'border-transparent opacity-80 hover:opacity-100'}`;
-            });
-        }
-
-        function closeNewTabModal() {
-            const m = document.getElementById('newTabModal');
-            m.classList.add('hidden');
-            m.classList.remove('flex');
-        }
-
-        function handleCreateTab(event) {
-            event.preventDefault();
-            const name = document.getElementById('newTabName').value.trim();
-            const emoji = document.getElementById('newTabEmoji').value.trim() || '📁';
-            if (!name) return;
-            const newTab = {
-                id: 'tab-' + Date.now(),
-                emoji,
-                name,
-                color: selectedPalette.primary,
-                secondaryColor: selectedPalette.secondary,
-                mods: []
-            };
-            state.tabs.push(newTab);
-            state.activeTabId = newTab.id;
-            saveState(true);
-            closeNewTabModal();
-            renderAll();
-            showToast(`Onglet « ${name} » créé !`, emoji);
-        }
-
-        function askDeleteTab(tabId) {
-            const tab = state.tabs.find(t => t.id === tabId);
-            if (!tab) return;
-            openConfirmModal(
-                'Supprimer cet onglet ?',
-                `L'onglet « ${tab.name} » et ses ${(tab.mods || []).length} mod(s) seront retirés.`,
-                () => {
-                    state.tabs = state.tabs.filter(t => t.id !== tabId);
-                    if (state.activeTabId === tabId) state.activeTabId = state.tabs[0].id;
-                    saveState(true);
-                    renderAll();
-                    showToast('Onglet supprimé', '🗑️');
-                }
-            );
-        }
-
-        // ==================== INTERACTIONS MODS ====================
-        function openModModal(modId = null) {
-            const isEdit = Boolean(modId);
-            document.getElementById('modModalTitle').textContent = isEdit ? 'Modifier le mod' : 'Ajouter un mod';
-            document.getElementById('modSubmitBtn').textContent = isEdit ? 'Enregistrer' : 'Ajouter';
-
-            if (isEdit) {
-                const mod = getActiveTab().mods.find(m => m.id === modId);
-                if (!mod) return;
-                document.getElementById('modId').value = mod.id;
-                document.getElementById('modName').value = mod.name;
-                document.getElementById('modUrl').value = mod.url;
-                document.getElementById('modCategory').value = mod.category || 'Gameplay';
-                document.getElementById('modStatus').value = normalizeStatus(mod.status);
-                document.getElementById('modNote').value = mod.note || '';
-            } else {
-                document.getElementById('modForm').reset();
-                document.getElementById('modId').value = '';
-            }
-
-            const m = document.getElementById('modModal');
-            m.classList.remove('hidden');
-            m.classList.add('flex');
-            lucide.createIcons();
-        }
-
-        function closeModModal() {
-            const m = document.getElementById('modModal');
-            m.classList.add('hidden');
-            m.classList.remove('flex');
-        }
-
-        function handleSaveMod(event) {
-            event.preventDefault();
-            const id = document.getElementById('modId').value;
-            const name = document.getElementById('modName').value.trim();
-            const url = document.getElementById('modUrl').value.trim();
-            const category = document.getElementById('modCategory').value;
-            const status = document.getElementById('modStatus').value;
-            const note = document.getElementById('modNote').value.trim();
-
-            const tab = getActiveTab();
-            if (!Array.isArray(tab.mods)) tab.mods = [];
-
-            if (id) {
-                const mod = tab.mods.find(m => m.id === id);
-                if (mod) {
-                    mod.name = name;
-                    mod.url = url;
-                    mod.category = category;
-                    mod.status = status;
-                    mod.note = note;
-                    showToast('Mod mis à jour !', '✏️');
-                }
-            } else {
-                tab.mods.unshift({
-                    id: 'mod-' + Date.now(),
-                    name,
-                    url,
-                    category,
-                    status,
-                    note,
-                    createdAt: Date.now()
-                });
-                showToast('Mod ajouté au classeur !', '✨');
-            }
-
-            saveState(true);
-            closeModModal();
-            renderAll();
-        }
-
-        function cycleModStatus(modId) {
-            const tab = getActiveTab();
-            const mod = (tab.mods || []).find(m => m.id === modId);
-            if (!mod) return;
-            mod.status = nextStatus(mod.status);
-            saveState(true);
-            renderStats();
-            renderMods();
-            showToast(`Statut : ${mod.status}`, '🔄');
-        }
-
-        function askDeleteMod(modId) {
-            const tab = getActiveTab();
-            const mod = (tab.mods || []).find(m => m.id === modId);
-            if (!mod) return;
-            openConfirmModal(
-                'Supprimer ce mod ?',
-                `« ${mod.name} » sera retiré de ${tab.name}.`,
-                () => {
-                    tab.mods = tab.mods.filter(m => m.id !== modId);
-                    saveState(true);
-                    renderAll();
-                    showToast('Mod supprimé', '🗑️');
-                }
-            );
-        }
-
-        function copyLink(url) {
-            const input = document.createElement('textarea');
-            input.value = url;
-            input.style.position = 'fixed';
-            input.style.opacity = '0';
-            document.body.appendChild(input);
-            input.select();
-            try {
-                document.execCommand('copy');
-                showToast('Lien copié dans le presse-papiers !', '📋');
-            } catch {
-                showToast('Impossible de copier le lien', '⚠️');
-            }
-            document.body.removeChild(input);
-        }
-
-        // ==================== MODALES AIDE & CONFIRMATION ====================
-        function openHelpModal() {
-            const m = document.getElementById('helpModal');
-            m.classList.remove('hidden');
-            m.classList.add('flex');
-            lucide.createIcons();
-        }
-        function closeHelpModal() {
-            const m = document.getElementById('helpModal');
-            m.classList.add('hidden');
-            m.classList.remove('flex');
-        }
-
-        function openConfirmModal(title, message, onConfirm) {
-            document.getElementById('confirmTitle').textContent = title;
-            document.getElementById('confirmMessage').textContent = message;
-            confirmCallback = onConfirm;
-            const m = document.getElementById('confirmModal');
-            m.classList.remove('hidden');
-            m.classList.add('flex');
-        }
-        function closeConfirmModal() {
-            const m = document.getElementById('confirmModal');
-            m.classList.add('hidden');
-            m.classList.remove('flex');
-            confirmCallback = null;
-        }
-        document.getElementById('confirmOkBtn').addEventListener('click', () => {
-            if (typeof confirmCallback === 'function') confirmCallback();
-            closeConfirmModal();
-        });
-
-        // ==================== TOASTS ====================
-        function showToast(message, icon = '✨') {
-            const container = document.getElementById('toastContainer');
-            const toast = document.createElement('div');
-            toast.className = 'toast-enter pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl bg-vault-card border border-vault-border shadow-2xl text-xs sm:text-sm font-semibold text-white';
-            toast.innerHTML = `<span class="text-base leading-none">${escapeHtml(icon)}</span><span>${escapeHtml(message)}</span>`;
-            container.appendChild(toast);
-            setTimeout(() => {
-                toast.style.opacity = '0';
-                toast.style.transform = 'translateY(8px)';
-                toast.style.transition = 'all 0.25s ease';
-                setTimeout(() => toast.remove(), 260);
-            }, 2600);
-        }
-
-        // Fermer les modales avec Échap
-        document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape') {
-                closeModModal();
-                closeNewTabModal();
-                closeHelpModal();
-                closeConfirmModal();
-            }
-        });
-
-        // ==================== INITIALISATION ====================
-        window.onload = async function() {
-            const loadedRemote = await reloadFromRemoteJson(false);
-            if (!loadedRemote) {
-                updateSourceIndicator('local');
-                renderAll();
-            }
-        };
-    </script>
+    loadFromJson(false);
+  </script>
 </body>
 </html>
