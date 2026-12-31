@@ -1,0 +1,86 @@
+{
+  "activeTabId": "wtf",
+  "tabs": [
+    {
+      "id": "wtf",
+      "emoji": "🤪",
+      "name": "Serveur WTF",
+      "color": "#d946ef",
+      "secondaryColor": "#ec4899",
+      "mods": [
+        {
+          "id": "wtf-1",
+          "name": "Physics Gravity Chaos",
+          "url": "https://modrinth.com/mods",
+          "category": "Gameplay",
+          "note": "Inverse la gravité toutes les 5 minutes de façon aléatoire.",
+          "status": "À tester",
+          "createdAt": 1798535775643
+        },
+        {
+          "id": "wtf-2",
+          "name": "Giant Duck Mounts",
+          "url": "https://steamcommunity.com/workshop/",
+          "category": "Cosmétique",
+          "note": "Des canards géants volants, parfait pour le thème.",
+          "status": "Ajouté",
+          "createdAt": 1798690575643
+        }
+      ]
+    },
+    {
+      "id": "event",
+      "emoji": "🎉",
+      "name": "Serveur Event",
+      "color": "#06b6d4",
+      "secondaryColor": "#22d3ee",
+      "mods": [
+        {
+          "id": "evt-1",
+          "name": "Mega Obstacle Arena",
+          "url": "https://modrinth.com/plugins",
+          "category": "Map",
+          "note": "Parfait pour la soirée tournoi de samedi prochain.",
+          "status": "Validé",
+          "createdAt": 1798449375643
+        },
+        {
+          "id": "evt-2",
+          "name": "Auto-Team Balancer Pro",
+          "url": "https://modrinth.com/",
+          "category": "Utilitaire",
+          "note": "Évite de perdre 15 min à faire les équipes à la main.",
+          "status": "Ajouté",
+          "createdAt": 1798701375643
+        }
+      ]
+    },
+    {
+      "id": "horreur",
+      "emoji": "👻",
+      "name": "Serveur Horreur",
+      "color": "#ef4444",
+      "secondaryColor": "#dc2626",
+      "mods": [
+        {
+          "id": "hor-1",
+          "name": "The Whispering Stalker",
+          "url": "https://www.curseforge.com/minecraft/mc-mods/the-man-from-the-fog",
+          "category": "Monstre",
+          "note": "Apparaît seulement dans le brouillard épais la nuit.",
+          "status": "Validé",
+          "createdAt": 1798362975643
+        },
+        {
+          "id": "hor-2",
+          "name": "Ambient Caves & Distant Steps",
+          "url": "https://modrinth.com/mod/ambientsounds",
+          "category": "Son/Ambiance",
+          "note": "Immersion totale au casque, petits bruits de pas.",
+          "status": "Ajouté",
+          "createdAt": 1798622175643
+        }
+      ]
+    }
+  ]
+}
