@@ -56,22 +56,13 @@
           <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
           Recharger
         </button>
-        <a href="https://github.com/pcochet74-dotcom/ModVault-Classeur-de-Mods/issues/new?template=proposer-un-mod.yml" target="_blank" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-medium flex items-center gap-1.5 transition">
-          <i data-lucide="git-pull-request" class="w-3.5 h-3.5"></i>
+        <a href="https://github.com/pcochet74-dotcom/ModVault-Classeur-de-Mods/issues/new?template=proposer-un-mod.yml" target="_blank" rel="noopener noreferrer" class="px-3.5 py-1.5 rounded-lg accent-bg hover:opacity-90 text-white text-xs font-semibold flex items-center gap-1.5 transition shadow">
+          <i data-lucide="git-pull-request" class="w-4 h-4"></i>
           Proposer via GitHub
         </a>
         <button onclick="exportJson()" class="px-3 py-1.5 rounded-lg bg-[#313338] hover:bg-[#3f4147] border border-[#3f4147] text-xs font-medium flex items-center gap-1.5 transition">
           <i data-lucide="download" class="w-3.5 h-3.5"></i>
           Exporter mods.json
-        </button>
-        <label class="px-3 py-1.5 rounded-lg bg-[#313338] hover:bg-[#3f4147] border border-[#3f4147] text-xs font-medium flex items-center gap-1.5 cursor-pointer transition">
-          <i data-lucide="upload" class="w-3.5 h-3.5"></i>
-          Importer JSON
-          <input type="file" accept=".json" onchange="importJson(event)" class="hidden" />
-        </label>
-        <button onclick="openModModal()" class="px-3.5 py-1.5 rounded-lg accent-bg hover:opacity-90 text-white text-xs font-semibold flex items-center gap-1.5 transition shadow">
-          <i data-lucide="plus" class="w-4 h-4"></i>
-          Ajouter un mod
         </button>
       </div>
     </div>
@@ -104,54 +95,9 @@
     <div id="emptyState" class="hidden text-center py-16 bg-[#2b2d31] rounded-xl border border-dashed border-[#3f4147]">
       <i data-lucide="package-open" class="w-12 h-12 text-gray-500 mx-auto mb-3"></i>
       <h3 class="text-lg font-semibold text-gray-200">Aucun mod trouvé</h3>
-      <p class="text-sm text-gray-400 mt-1">Ajoute un mod manuellement ou propose-le via GitHub Issues.</p>
+      <p class="text-sm text-gray-400 mt-1">Propose un mod via GitHub Issues pour l'ajouter à mods.json.</p>
     </div>
   </main>
-
-  <!-- Modale Ajout / Édition de Mod -->
-  <div id="modModal" class="fixed inset-0 bg-black/70 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
-    <div class="bg-[#2b2d31] border border-[#3f4147] rounded-2xl w-full max-w-md p-6 shadow-2xl space-y-4">
-      <div class="flex items-center justify-between">
-        <h2 id="modModalTitle" class="text-lg font-bold">Ajouter un mod</h2>
-        <button onclick="closeModModal()" class="text-gray-400 hover:text-white">
-          <i data-lucide="x" class="w-5 h-5"></i>
-        </button>
-      </div>
-      <form id="modForm" onsubmit="saveMod(event)" class="space-y-3">
-        <input type="hidden" id="modId" />
-        <div>
-          <label class="block text-xs text-gray-400 mb-1">Nom du mod *</label>
-          <input id="modName" required type="text" placeholder="Ex: Proximity Voice Chat" class="w-full px-3 py-2 rounded-lg bg-[#1e1f22] border border-[#3f4147] text-sm focus:outline-none focus:border-[var(--accent)]" />
-        </div>
-        <div>
-          <label class="block text-xs text-gray-400 mb-1">Lien du mod *</label>
-          <input id="modUrl" required type="url" placeholder="https://..." class="w-full px-3 py-2 rounded-lg bg-[#1e1f22] border border-[#3f4147] text-sm focus:outline-none focus:border-[var(--accent)]" />
-        </div>
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs text-gray-400 mb-1">Catégorie</label>
-            <input id="modCategory" type="text" placeholder="Fun, Audio, Map..." class="w-full px-3 py-2 rounded-lg bg-[#1e1f22] border border-[#3f4147] text-sm focus:outline-none focus:border-[var(--accent)]" />
-          </div>
-          <div>
-            <label class="block text-xs text-gray-400 mb-1">Statut</label>
-            <select id="modStatus" class="w-full px-3 py-2 rounded-lg bg-[#1e1f22] border border-[#3f4147] text-sm focus:outline-none focus:border-[var(--accent)]">
-              <option value="À tester">À tester</option>
-              <option value="Validé">Validé</option>
-              <option value="Ajouté">Ajouté</option>
-            </select>
-          </div>
-        </div>
-        <div>
-          <label class="block text-xs text-gray-400 mb-1">Note / Description</label>
-          <textarea id="modNote" rows="3" placeholder="Détails, version, compatibilité..." class="w-full px-3 py-2 rounded-lg bg-[#1e1f22] border border-[#3f4147] text-sm focus:outline-none focus:border-[var(--accent)]"></textarea>
-        </div>
-        <div class="flex justify-end gap-2 pt-2">
-          <button type="button" onclick="closeModModal()" class="px-4 py-2 rounded-lg bg-[#3f4147] hover:bg-[#4e5058] text-xs font-medium">Annuler</button>
-          <button type="submit" class="px-4 py-2 rounded-lg accent-bg hover:opacity-90 text-white text-xs font-semibold">Enregistrer</button>
-        </div>
-      </form>
-    </div>
-  </div>
 
   <!-- Toast Notification -->
   <div id="toast" class="fixed bottom-5 right-5 bg-[#2b2d31] border border-[#3f4147] text-white px-4 py-2.5 rounded-xl shadow-xl text-xs font-medium hidden items-center gap-2 z-50">
@@ -221,12 +167,12 @@
         const saved = localStorage.getItem(STORAGE_KEY);
         if (saved) {
           state.data = JSON.parse(saved);
-          setSourceBadge('Source : local', false);
+          setSourceBadge('Source : cache local', false);
         } else {
           state.data = structuredClone(DEFAULT_DATA);
           setSourceBadge('Source : défaut', false);
         }
-        if (forceNotify) showToast('mods.json absent, utilisation du stockage local.');
+        if (forceNotify) showToast('mods.json indisponible, affichage du cache.');
         renderAll();
       }
     }
@@ -321,7 +267,7 @@
     function renderMods() {
       const server = getActiveServer();
       const q = document.getElementById('searchInput').value.trim().toLowerCase();
-      let mods = (server?.mods || []).filter(m => {
+      const mods = (server?.mods || []).filter(m => {
         const matchStatus = state.activeStatus === 'Tous' || m.status === state.activeStatus;
         const matchQuery = !q || [m.name, m.category, m.note, m.url].some(v => (v || '').toLowerCase().includes(q));
         return matchStatus && matchQuery;
@@ -354,17 +300,9 @@
               <i data-lucide="external-link" class="w-3.5 h-3.5 shrink-0"></i>
               Ouvrir le lien
             </a>
-            <div class="flex items-center gap-1 shrink-0">
-              <button onclick="copyLink('${escapeJs(m.url)}')" title="Copier le lien" class="p-1.5 rounded-lg hover:bg-[#3f4147] text-gray-400 hover:text-white transition">
-                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
-              </button>
-              <button onclick="editMod('${m.id}')" title="Modifier" class="p-1.5 rounded-lg hover:bg-[#3f4147] text-gray-400 hover:text-white transition">
-                <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
-              </button>
-              <button onclick="deleteMod('${m.id}')" title="Supprimer" class="p-1.5 rounded-lg hover:bg-red-500/20 text-gray-400 hover:text-red-400 transition">
-                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-              </button>
-            </div>
+            <button onclick="copyLink('${escapeJs(m.url)}')" title="Copier le lien" class="p-1.5 rounded-lg hover:bg-[#3f4147] text-gray-400 hover:text-white transition shrink-0">
+              <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+            </button>
           </div>
         </div>
       `).join('');
@@ -383,65 +321,6 @@
       showToast('Lien copié !');
     }
 
-    function openModModal(mod = null) {
-      document.getElementById('modModalTitle').textContent = mod ? 'Modifier le mod' : 'Ajouter un mod';
-      document.getElementById('modId').value = mod?.id || '';
-      document.getElementById('modName').value = mod?.name || '';
-      document.getElementById('modUrl').value = mod?.url || '';
-      document.getElementById('modCategory').value = mod?.category || '';
-      document.getElementById('modStatus').value = mod?.status || 'À tester';
-      document.getElementById('modNote').value = mod?.note || '';
-      const modal = document.getElementById('modModal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-    }
-
-    function closeModModal() {
-      const modal = document.getElementById('modModal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-    }
-
-    function saveMod(e) {
-      e.preventDefault();
-      const server = getActiveServer();
-      const id = document.getElementById('modId').value;
-      const entry = {
-        id: id || 'mod-' + Date.now(),
-        name: document.getElementById('modName').value.trim(),
-        url: document.getElementById('modUrl').value.trim(),
-        category: document.getElementById('modCategory').value.trim() || 'Général',
-        status: document.getElementById('modStatus').value,
-        note: document.getElementById('modNote').value.trim(),
-        addedAt: new Date().toISOString().split('T')[0]
-      };
-      if (!Array.isArray(server.mods)) server.mods = [];
-      if (id) {
-        const idx = server.mods.findIndex(m => m.id === id);
-        if (idx !== -1) server.mods[idx] = entry;
-      } else {
-        server.mods.unshift(entry);
-      }
-      saveLocal();
-      closeModModal();
-      renderAll();
-      showToast('Mod enregistré (pense à exporter mods.json pour partager).');
-    }
-
-    function editMod(id) {
-      const mod = (getActiveServer()?.mods || []).find(m => m.id === id);
-      if (mod) openModModal(mod);
-    }
-
-    function deleteMod(id) {
-      if (!confirm('Supprimer ce mod ?')) return;
-      const server = getActiveServer();
-      server.mods = (server.mods || []).filter(m => m.id !== id);
-      saveLocal();
-      renderAll();
-      showToast('Mod supprimé.');
-    }
-
     function exportJson() {
       const blob = new Blob([JSON.stringify(state.data, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
@@ -451,27 +330,6 @@
       a.click();
       URL.revokeObjectURL(url);
       showToast('mods.json téléchargé !');
-    }
-
-    function importJson(event) {
-      const file = event.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = e => {
-        try {
-          const json = JSON.parse(e.target.result);
-          if (!json || !Array.isArray(json.servers)) throw new Error();
-          state.data = json;
-          state.activeServerId = json.servers[0]?.id || 'wtf';
-          saveLocal();
-          renderAll();
-          showToast('JSON importé avec succès !');
-        } catch {
-          alert('Fichier JSON invalide.');
-        }
-      };
-      reader.readAsText(file);
-      event.target.value = '';
     }
 
     loadFromJson(false);
