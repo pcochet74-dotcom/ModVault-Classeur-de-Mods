@@ -5,7 +5,17 @@
       "name": "Serveur WTF",
       "emoji": "🤪",
       "color": "#d946ef",
-      "mods": []
+      "mods": [
+        {
+          "id": "mod-1798710844070",
+          "name": "Real Paladium Solo V12",
+          "url": "https://www.curseforge.com/minecraft/mc-mods/real-paladium",
+          "category": "Général",
+          "note": "",
+          "status": "À tester",
+          "addedAt": "2026-12-31"
+        }
+      ]
     },
     {
       "id": "event",
